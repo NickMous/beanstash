@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.JsonNodeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import com.nickmous.beanstash.configuration.TestcontainersConfig;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -65,11 +65,11 @@ public class OpenApiDocsExportTests {
 
         JsonNode spec = objectMapper.readTree(body);
 
-        assertThat(spec.path("openapi").asText()).startsWith("3.");
+        assertThat(spec.path("openapi").asString()).startsWith("3.");
         // Auth endpoints now sit under the versioned prefix (e.g. /api/{version}/auth/login),
         // so match by suffix rather than the old unversioned literal.
         boolean hasAuthLogin = false;
-        java.util.Iterator<String> pathNames = spec.path("paths").fieldNames();
+        java.util.Iterator<String> pathNames = spec.path("paths").propertyNames().iterator();
         while (pathNames.hasNext()) {
             if (pathNames.next().endsWith("/auth/login")) {
                 hasAuthLogin = true;
