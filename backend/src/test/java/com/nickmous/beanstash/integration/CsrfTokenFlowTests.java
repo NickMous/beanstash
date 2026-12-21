@@ -4,8 +4,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.nickmous.beanstash.configuration.TestcontainersConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,8 +48,8 @@ public class CsrfTokenFlowTests {
             .andReturn();
 
         JsonNode body = objectMapper.readTree(csrf.getResponse().getContentAsString());
-        String headerName = body.get("headerName").asText();
-        String token = body.get("token").asText();
+        String headerName = body.get("headerName").asString();
+        String token = body.get("token").asString();
         MockHttpSession session = (MockHttpSession) csrf.getRequest().getSession();
 
         // 401 (bad credentials), not 403: the CSRF filter accepted the token.
@@ -76,8 +76,8 @@ public class CsrfTokenFlowTests {
             .andReturn();
 
         JsonNode body = objectMapper.readTree(csrf.getResponse().getContentAsString());
-        String headerName = body.get("headerName").asText();
-        String token = body.get("token").asText();
+        String headerName = body.get("headerName").asString();
+        String token = body.get("token").asString();
         MockHttpSession session = (MockHttpSession) csrf.getRequest().getSession();
 
         mockMvc.perform(post("/logout").session(session).header(headerName, token))

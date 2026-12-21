@@ -43,7 +43,8 @@ public class AuditUserContextTests {
         user.setLastName("Context");
         userRepository.save(user);
 
-        AuditLog log = auditLogRepository.findAll().iterator().next();
+        // Only this record's logs: other tests' logs may point at users they soft-deleted
+        AuditLog log = auditLogRepository.findByRecordId(user.getId().toString()).getFirst();
         assertEquals("00000000-0000-0000-0000-000000000000", log.getActor().getId().toString());
     }
 
@@ -68,14 +69,7 @@ public class AuditUserContextTests {
         target.setLastName("User");
         userRepository.save(target);
 
-        // Find the audit log for the target user
-        AuditLog log = null;
-        for (AuditLog entry : auditLogRepository.findAll()) {
-            if (entry.getRecordId().equals(target.getId().toString())) {
-                log = entry;
-                break;
-            }
-        }
+        AuditLog log = auditLogRepository.findByRecordId(target.getId().toString()).stream().findFirst().orElse(null);
 
         assertNotNull(log, "Expected audit log entry for target user but none was found");
         assertEquals(savedActor.getId(), log.getActor().getId());

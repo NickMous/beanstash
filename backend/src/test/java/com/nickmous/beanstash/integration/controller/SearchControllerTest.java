@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.nickmous.beanstash.configuration.TestcontainersConfig;
 import com.nickmous.beanstash.entity.User;
+import com.nickmous.beanstash.entity.UserType;
 import com.nickmous.beanstash.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,8 @@ public class SearchControllerTest {
 
     @AfterEach
     void cleanup() {
-        userRepository.deleteAll();
+        // Keep the migration-seeded system user: the audit trigger uses it as the actor
+        userRepository.findAll().forEach(u -> { if (u.getType() != UserType.SYSTEM) userRepository.delete(u); });
     }
 
     @Test
