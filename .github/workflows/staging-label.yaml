@@ -1,0 +1,25 @@
+# Renovate branches don't deploy to staging by themselves. Put the label "staging" on the PR
+# to deploy one; it then follows every update of the branch until the label is removed.
+name: Staging for labelled Renovate PRs
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+permissions:
+  actions: write
+
+jobs:
+  deploy:
+    if: >-
+      startsWith(github.head_ref, 'renovate/') && (
+        github.event.label.name == 'staging' ||
+        (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'staging'))
+      )
+    runs-on: ubuntu-latest
+    steps:
+      # --ref, not the "branch" input: images are tagged with the commit of the ref
+      - run: gh workflow run deploy-staging.yaml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
