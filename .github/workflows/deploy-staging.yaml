@@ -18,6 +18,9 @@ env:
 jobs:
   build:
     name: Build ${{ matrix.project }} for Staging
+    # Renovate branches only with the label "staging" on the PR (staging-label.yaml). Skipped, not
+    # filtered out above: "Deploy to Staging" is a required check, and a skipped job passes it
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/renovate/')
     runs-on: ubuntu-latest
     environment:
       name: staging
